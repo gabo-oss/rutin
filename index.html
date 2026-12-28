@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis objetivos</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 25px;
+  color: #222;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 3px 15px #0001;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+h1 { margin: 0; }
+
+.month-card {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 12px 18px;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 190px;
+}
+
+.month-card small {
+  display: block;
+  color: #555;
+  margin-bottom: 7px;
+}
+
+.month-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.month-name {
+  font-size: 14px;
+  text-transform: capitalize;
+  min-width: 100px;
+}
+
+.month-percent {
+  font-size: 28px;
+  font-weight: bold;
+  color: #16a34a;
+}
+
+.month-arrow {
+  padding: 5px 10px;
+  font-size: 18px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+input[type="number"] {
+  width: 70px;
+  padding: 9px;
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 15px;
+  background: #222;
+  color: white;
+  font-size: 14px;
+}
+
+button:hover { opacity: .8; }
+
+.week-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 8px;
+}
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+th, td {
+  border-bottom: 1px solid #e5e5e5;
+  padding: 12px 7px;
+  text-align: center;
+}
+
+th { background: #f5f5f5; }
+
+th:first-child, td:first-child {
+  text-align: left;
+  min-width: 180px;
+}
+
+.goal-input {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 9px;
+  font-size: 14px;
+}
+
+.day-box {
+  width: 35px;
+  height: 35px;
+  border: 2px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+
+.day-box.done {
+  background: #22c55e;
+  border-color: #22c55e;
+}
+
+.progress { margin-top: 25px; }
+
+.progress-bar {
+  height: 12px;
+  background: #eee;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #22c55e;
+  width: 0%;
+  transition: .2s;
+}
+
+.ranking-section {
+  margin-top: 35px;
+  border-top: 1px solid #eee;
+  padding-top: 25px;
+}
+
+.ranking-section h2 { margin-bottom: 5px; }
+
+.ranking-subtitle {
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.ranking-table { min-width: 450px; }
+
+.ranking-table th,
+.ranking-table td {
+  padding: 14px 10px;
+}
+
+.ranking-table th:first-child,
+.ranking-table td:first-child {
+  text-align: center;
+  min-width: 65px;
+}
+
+.ranking-table td:nth-child(2) {
+  text-align: left;
+}
+
+.rank-number {
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.rank-percent {
+  font-weight: bold;
+  color: #16a34a;
+}
+
+.rank-bar {
+  width: 100%;
+  height: 7px;
+  background: #eee;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.rank-bar-fill {
+  height: 100%;
+  background: #22c55e;
+}
+
+@media(max-width:600px) {
+  body { padding: 10px; }
+  .container { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="top">
+  <h1>Mis objetivos semanales</h1>
+
+  <div class="month-card">
+    <small>Progreso del mes</small>
+
+    <div class="month-navigation">
+      <button class="month-arrow" onclick="changeMonth(-1)">←</button>
+
+      <div>
+        <div class="month-name" id="monthName"></div>
+        <div class="month-percent" id="monthPercent">0%</div>
+      </div>
+
+      <button class="month-arrow" onclick="changeMonth(1)">→</button>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <label for="goalCount">Cantidad de objetivos:</label>
+  <input type="number" id="goalCount" min="1" max="20">
+  <button onclick="changeCount()">Actualizar</button>
+</div>
+
+<div class="week-controls">
+  <button onclick="changeWeek(-1)">← Semana anterior</button>
+  <strong id="weekTitle"></strong>
+  <button onclick="changeWeek(1)">Semana siguiente →</button>
+</div>
+
+<div class="table-wrapper">
+<table>
+<thead>
+<tr id="headerRow">
+  <th>Objetivos</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+
+<div class="progress">
+  <strong id="progressText">0 objetivos completados</strong>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="ranking-section">
+
+<h2>🏆 Ranking de objetivos</h2>
+<p class="ranking-subtitle">
+  Objetivos ordenados según la cantidad de veces que los has cumplido este mes.
+</p>
+
+<div class="table-wrapper">
+<table class="ranking-table">
+<thead>
+<tr>
+  <th>Posición</th>
+  <th>Objetivo</th>
+  <th>Veces cumplido</th>
+  <th>Cumplimiento</th>
+</tr>
+</thead>
+<tbody id="rankingBody"></tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<script>
+let saved = JSON.parse(localStorage.getItem("objetivosData") || "{}");
+
+let count = saved.count || 9;
+let weekOffset = 0;
+let goals = saved.goals || Array(5).fill("");
+let checks = saved.checks || {};
+
+let selectedMonth = new Date();
+selectedMonth.setDate(1);
+selectedMonth.setHours(12,0,0,0);
+
+function getMonday(offset) {
+  const date = new Date();
+  date.setHours(12,0,0,0);
+  const day = date.getDay();
+  date.setDate(date.getDate() - ((day+6)%7) + offset*7);
+  return date;
+}
+
+function dateKey(date) {
+  return date.getFullYear() + "-" +
+    String(date.getMonth()+1).padStart(2,"0") + "-" +
+    String(date.getDate()).padStart(2,"0");
+}
+
+function save() {
+  localStorage.setItem("objetivosData", JSON.stringify({
+    goals,
+    checks,
+    count
+  }));
+}
+
+function render() {
+  const monday = getMonday(weekOffset);
+  const header = document.getElementById("headerRow");
+  const body = document.getElementById("tableBody");
+
+  header.innerHTML = "<th>Objetivos</th>";
+
+  const days = [];
+
+  for(let i=0; i<7; i++) {
+    const date = new Date(monday);
+    date.setDate(monday.getDate()+i);
+    days.push(date);
+
+    const th = document.createElement("th");
+    th.innerHTML = `
+      ${["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"][i]}
+      <br>${date.getDate()}
+    `;
+    header.appendChild(th);
+  }
+
+  document.getElementById("weekTitle").textContent =
+    `${monday.getDate()}/${monday.getMonth()+1} - ` +
+    `${days[6].getDate()}/${days[6].getMonth()+1}`;
+
+  body.innerHTML = "";
+
+  for(let i=0; i<count; i++) {
+    const tr = document.createElement("tr");
+    const goalCell = document.createElement("td");
+    const input = document.createElement("input");
+
+    input.className = "goal-input";
+    input.placeholder = `Objetivo ${i+1}`;
+    input.value = goals[i] || "";
+
+    input.addEventListener("input", function() {
+      goals[i] = this.value;
+      save();
+      updateRanking();
+    });
+
+    goalCell.appendChild(input);
+    tr.appendChild(goalCell);
+
+    for(let j=0; j<7; j++) {
+      const td = document.createElement("td");
+      const box = document.createElement("button");
+      box.className = "day-box";
+
+      const key = dateKey(days[j]) + "-" + i;
+
+      if(checks[key]) box.classList.add("done");
+
+      box.onclick = function() {
+        checks[key] = !checks[key];
+        save();
+        render();
+      };
+
+      td.appendChild(box);
+      tr.appendChild(td);
+    }
+
+    body.appendChild(tr);
+  }
+
+  updateProgress(days);
+  updateMonthProgress();
+  updateRanking();
+}
+
+function updateProgress(days) {
+  let completed = 0;
+
+  for(let i=0; i<count; i++) {
+    for(let j=0; j<7; j++) {
+      if(checks[dateKey(days[j])+"-"+i]) completed++;
+    }
+  }
+
+  const total = count*7;
+  const percent = total ? completed/total*100 : 0;
+
+  document.getElementById("progressText").textContent =
+    `${completed} / ${total} objetivos completados`;
+
+  document.getElementById("progressFill").style.width =
+    percent+"%";
+}
+
+function updateMonthProgress() {
+  const year = selectedMonth.getFullYear();
+  const month = selectedMonth.getMonth();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+
+  let completed = 0;
+  let total = 0;
+
+  for(let day=1; day<=daysInMonth; day++) {
+    const date = new Date(year,month,day);
+
+    for(let i=0; i<count; i++) {
+      total++;
+      if(checks[dateKey(date)+"-"+i]) completed++;
+    }
+  }
+
+  const percent = total
+    ? Math.round(completed/total*100)
+    : 0;
+
+  document.getElementById("monthPercent").textContent =
+    percent+"%";
+
+  document.getElementById("monthName").textContent =
+    selectedMonth.toLocaleDateString("es-CL", {
+      month:"long",
+      year:"numeric"
+    });
+}
+
+function updateRanking() {
+  const year = selectedMonth.getFullYear();
+  const month = selectedMonth.getMonth();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+
+  let ranking = [];
+
+  for(let i=0; i<count; i++) {
+    let completed = 0;
+
+    for(let day=1; day<=daysInMonth; day++) {
+      const date = new Date(year,month,day);
+
+      if(checks[dateKey(date)+"-"+i]) {
+        completed++;
+      }
+    }
+
+    ranking.push({
+      index: i,
+      name: goals[i] || `Objetivo ${i+1}`,
+      completed,
+      percent: Math.round(completed/daysInMonth*100)
+    });
+  }
+
+  ranking.sort((a,b) =>
+    b.completed-a.completed || a.index-b.index
+  );
+
+  const body = document.getElementById("rankingBody");
+  body.innerHTML = "";
+
+  ranking.forEach((item,index) => {
+    const tr = document.createElement("tr");
+
+    const position = document.createElement("td");
+    position.className = "rank-number";
+    position.textContent = index+1;
+
+    const name = document.createElement("td");
+    name.textContent = item.name;
+
+    const completed = document.createElement("td");
+    completed.textContent = item.completed;
+
+    const percent = document.createElement("td");
+    percent.innerHTML = `
+      <span class="rank-percent">${item.percent}%</span>
+      <div class="rank-bar">
+        <div class="rank-bar-fill"
+             style="width:${item.percent}%"></div>
+      </div>
+    `;
+
+    tr.append(position,name,completed,percent);
+    body.appendChild(tr);
+  });
+}
+
+function changeCount() {
+  const value = parseInt(
+    document.getElementById("goalCount").value
+  );
+
+  if(!Number.isInteger(value) || value<1 || value>20) {
+    alert("Elige entre 1 y 20 objetivos.");
+    document.getElementById("goalCount").value = count;
+    return;
+  }
+
+  count = value;
+
+  while(goals.length<count) goals.push("");
+  goals = goals.slice(0,count);
+
+  save();
+  render();
+}
+
+function changeWeek(direction) {
+  weekOffset += direction;
+  render();
+}
+
+function changeMonth(direction) {
+  selectedMonth.setMonth(
+    selectedMonth.getMonth()+direction
+  );
+
+  render();
+}
+
+document.getElementById("goalCount").value = count;
+render();
+</script>
+</body>
+</html>
